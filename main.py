@@ -25,6 +25,15 @@ Deterministic: no randomness, no clock, no network, no environment input.
 The gate below rejects anything outside the competition's 1-280 character
 window or more than one line, so a bad entry fails loudly instead of
 being judged.
+
+Verified locally 2026-12-04 ~22:40 WIB: two runs exit 0, byte-identical
+entry.txt (sha256 29dd8fbeeeffe1d881fa50555e75c4702ad3aca444d24fd7e1c94472adc60ea5,
+62 bytes, mode 0644); a 300-character ENTRY in a /tmp copy exits 1 with
+no output written (gate proven, not just written). The first runs also
+showed the program raised FileNotFoundError when $MAKEFUN_OUTPUT_DIR did
+not exist yet, so main() now creates the output directory first — the
+harness sandbox ships /output, but a missing directory must never fail
+an otherwise valid entry.
 """
 
 import hashlib
@@ -69,6 +78,7 @@ def main():
     if digest != EXPECTED_SHA256:
         raise ValueError("entry digest mismatch: refusing to write")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="") as handle:
         handle.write(entry)
